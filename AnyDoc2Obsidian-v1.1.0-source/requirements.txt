@@ -1,0 +1,12 @@
+pymupdf>=2.0
+mammoth>=1.8
+markdownify>=0.13
+beautifulsoup4>=4.12
+lxml>=4.9
+ebooklib>=0.18
+openpyxl>=3.1
+python-pptx>=1.0
+odfpy>=1.4
+striprtf>=0.0.26
+pillow>=10.0
+pyinstaller>=6.0
