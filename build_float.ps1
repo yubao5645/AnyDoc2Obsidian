@@ -32,17 +32,11 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-$src = Join-Path $PSScriptRoot "dist\AnyDoc2Obsidian-Float.exe"
-$dst = Join-Path $PSScriptRoot "dist\Obsidian转换工具-悬浮版.exe"
+$dst = Join-Path $PSScriptRoot "dist\AnyDoc2Obsidian-Float.exe"
 
-if (-not (Test-Path $src)) {
-    Write-Host "找不到产物：$src" -ForegroundColor Red
+if (-not (Test-Path $dst)) {
+    Write-Host "找不到产物：$dst" -ForegroundColor Red
     exit 1
-}
-
-# 另存为中文名（重命名，避免留两个一模一样的文件）
-if ($src -ne $dst) {
-    Move-Item $src $dst -Force
 }
 
 $size = [math]::Round((Get-Item $dst).Length / 1MB, 1)

@@ -15,8 +15,8 @@
 ## 下载
 | 文件 | 说明 |
 | --- | --- |
-| `Obsidian转换工具.exe` | 标准版单文件 exe |
-| `Obsidian转换工具-悬浮版.exe` | 悬浮版单文件 exe（桌面常驻悬浮球） |
+| `AnyDoc2Obsidian.exe` | 标准版单文件 exe |
+| `AnyDoc2Obsidian-Float.exe` | 悬浮版单文件 exe（桌面常驻悬浮球） |
 
 两个 exe 由 GitHub Actions 在 Windows 环境自动使用 PyInstaller 构建；无需安装 Python，双击即用。
 
