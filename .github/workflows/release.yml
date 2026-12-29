@@ -1,0 +1,93 @@
+name: Build Windows EXE and Publish Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Normalize source layout
+        shell: pwsh
+        run: |
+          $src = "AnyDoc2Obsidian-v1.1.0-source"
+          if (Test-Path $src) {
+            New-Item -ItemType Directory -Force -Path app, tests | Out-Null
+            $appFiles = @("__init__.py","cli.py","converter.py","float_ball.py","gui.py","settings.py","theme.py")
+            foreach ($f in $appFiles) {
+              $p = Join-Path $src $f
+              if (Test-Path $p) { Move-Item $p (Join-Path "app" $f) -Force }
+            }
+            $sample = Join-Path $src "make_samples.py"
+            if (Test-Path $sample) { Move-Item $sample (Join-Path "tests" "make_samples.py") -Force }
+            $rootFiles = @("README.md","RELEASE_NOTES.md","LICENSE","requirements.txt","main.py","main_float.py","build.ps1","build_float.ps1")
+            foreach ($f in $rootFiles) {
+              $p = Join-Path $src $f
+              if (Test-Path $p) { Move-Item $p $f -Force }
+            }
+            Remove-Item $src -Recurse -Force
+          }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "chore: normalize source layout [skip ci]"
+            git push origin HEAD:main
+          }
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Build standard EXE
+        run: |
+          powershell -ExecutionPolicy Bypass -File build.ps1
+          Copy-Item "dist\Obsidian转换工具.exe" "Obsidian转换工具.exe.bak" -Force
+
+      - name: Build floating EXE
+        run: |
+          powershell -ExecutionPolicy Bypass -File build_float.ps1
+          if (-not (Test-Path "dist\Obsidian转换工具.exe")) {
+            Move-Item "Obsidian转换工具.exe.bak" "dist\Obsidian转换工具.exe"
+          }
+
+      - name: List build outputs
+        run: Get-ChildItem dist | Format-Table Name, Length
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnyDoc2Obsidian-Windows-EXE
+          path: |
+            dist\Obsidian转换工具.exe
+            dist\Obsidian转换工具-悬浮版.exe
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.1.0
+          name: v1.1.0 · 深色主题视觉改造版
+          body_path: RELEASE_NOTES.md
+          files: |
+            dist\Obsidian转换工具.exe
+            dist\Obsidian转换工具-悬浮版.exe
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
